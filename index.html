@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
+    <title>TradingView · Fullscreen</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { 
+            background: #0b1017; 
+            height: 100vh;
+            display: flex;
+            flex-direction: column;
+            overflow: hidden;
+        }
+        
+        /* Simple minimal header */
+        .header {
+            padding: 12px 20px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            background: #0f1a24;
+            border-bottom: 1px solid #2a3f54;
+        }
+        
+        .logo { 
+            font-size: 1.2rem; 
+            font-weight: 600; 
+            color: #ffb347;
+        }
+        
+        .pair-selector {
+            display: flex;
+            gap: 10px;
+        }
+        
+        .pair-btn {
+            background: #16222e;
+            border: 1px solid #3a5670;
+            border-radius: 30px;
+            padding: 6px 16px;
+            color: white;
+            font-weight: 500;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+        
+        .pair-btn.active {
+            background: #1f364d;
+            border-color: #ffb347;
+            color: #ffd966;
+        }
+        
+        /* Fullscreen chart container */
+        .chart-container {
+            flex: 1;
+            width: 100%;
+            background: #0f1a24;
+            overflow: hidden;
+        }
+        
+        #tv_chart {
+            width: 100%;
+            height: 100%;
+        }
+    </style>
+</head>
+<body>
+    <!-- Minimal header -->
+    <div class="header">
+        <div class="logo">📊 TV CHARTS</div>
+        <div class="pair-selector">
+            <div class="pair-btn active" id="btn-xau" onclick="switchPair('XAUUSD')">XAUUSD</div>
+            <div class="pair-btn" id="btn-btc" onclick="switchPair('BTCUSD')">BTCUSD</div>
+        </div>
+    </div>
+    
+    <!-- Fullscreen TradingView Chart -->
+    <div class="chart-container">
+        <div id="tv_chart"></div>
+    </div>
+
+    <!-- TradingView Widget Script -->
+    <script src="https://s3.tradingview.com/tv.js"></script>
+    <script>
+        let currentPair = 'XAUUSD';
+        let tvWidget = null;
+        
+        // Initialize TradingView Widget
+        function initTradingViewWidget(symbol) {
+            const container = document.getElementById('tv_chart');
+            
+            // Map symbols to TradingView format
+            const tvSymbol = symbol === 'XAUUSD' ? 'FX_IDC:XAUUSD' : 'COINBASE:BTCUSD';
+            
+            // Create TradingView widget with full height
+            tvWidget = new TradingView.widget({
+                "width": "100%",
+                "height": "100%",
+                "symbol": tvSymbol,
+                "interval": "15",
+                "timezone": "exchange",
+                "theme": "dark",
+                "style": "1",
+                "locale": "en",
+                "toolbar_bg": "#0f1a24",
+                "enable_publishing": false,
+                "hide_side_toolbar": false,
+                "allow_symbol_change": true,
+                "container_id": "tv_chart",
+                "studies": [
+                    "MASimple@tv-basicstudies"
+                ],
+                "disabled_features": ["use_localstorage_for_settings"],
+                "enabled_features": ["show_hide_button_on_legend"]
+            });
+        }
+        
+        // Switch between XAUUSD and BTCUSD
+        window.switchPair = function(pair) {
+            currentPair = pair;
+            
+            // Update buttons
+            document.getElementById('btn-xau').classList.remove('active');
+            document.getElementById('btn-btc').classList.remove('active');
+            document.getElementById(pair === 'XAUUSD' ? 'btn-xau' : 'btn-btc').classList.add('active');
+            
+            // Reinit chart with new symbol
+            initTradingViewWidget(pair);
+        };
+        
+        // Initialize
+        window.onload = function() {
+            initTradingViewWidget('XAUUSD');
+        };
+        
+        // Handle window resize
+        window.addEventListener('resize', function() {
+            if (tvWidget) {
+                tvWidget.resize();
+            }
+        });
+    </script>
+</body>
+</html>
